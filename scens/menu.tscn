@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://2b1815ttuw4y"]
+
+[ext_resource type="Script" uid="uid://dbf2pi6oxirk7" path="res://scripts/menu.gd" id="1_gvvdr"]
+
+[node name="Menu" type="Node2D" unique_id=163175117]
+script = ExtResource("1_gvvdr")
