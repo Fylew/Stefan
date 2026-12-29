@@ -1,7 +1,5 @@
 extends PanelContainer
-## Правая панель выбора предмета: квадратные ячейки 3 в ряд с миниатюрами.
-## Скрыта по умолчанию; открывается/закрывается по ПКМ (level.gd вызывает toggle()),
-## сама плавно прячется, когда курсор выходит из зоны панели.
+
 
 signal item_selected(item: Dictionary)
 
@@ -58,7 +56,7 @@ func _make_cell(item: Dictionary) -> Button:
 	cell.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 
 	if item.get("empty", false):
-		# Ячейка «ничего»: прочерк вместо миниатюры.
+
 		var dash := Label.new()
 		dash.text = "—"
 		dash.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -91,7 +89,6 @@ func _make_style(bg: Color, border: Color, border_width: int) -> StyleBoxFlat:
 	style.set_corner_radius_all(14)
 	return style
 
-# --- Открытие / закрытие панели ---
 
 func toggle() -> void:
 	if is_open:
@@ -153,12 +150,10 @@ func _process(delta: float) -> void:
 		_was_inside = true
 		_outside_time = 0.0
 	elif _was_inside:
-		# Курсор уже заходил в меню и вышел из его зоны — плавно прячем.
+
 		_outside_time += delta
 		if _outside_time >= HIDE_DELAY:
 			close()
-
-# --- Ячейки и анимации ---
 
 func _on_cell_pressed(item: Dictionary, cell: Button) -> void:
 	_select_item(item, cell, true)

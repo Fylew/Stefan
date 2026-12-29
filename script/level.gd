@@ -1,7 +1,4 @@
 extends Node2D
-## Уровень-песочница: стены по периметру окна, меню предметов по ПКМ и спавн по клику.
-## Предметы — сцены RigidBody2D из scens/ (см. Items.LIST); каждый новый получает следующий цвет палитры.
-## Кнопка «Удалить фигуры» опускает нижнюю стену — всё падает вниз и удаляется; повторное нажатие возвращает стену.
 
 const WALL_THICKNESS := 140.0
 const MAX_OBJECTS := 80
@@ -40,7 +37,6 @@ func _on_item_selected(item: Dictionary) -> void:
 func _layout_walls() -> void:
 	var s := get_viewport_rect().size
 	var t := WALL_THICKNESS
-	# Пол — отдельное тело, чтобы его можно было опустить вниз.
 	_set_wall(floor_shape, Vector2(s.x * 0.5, s.y + t * 0.5), Vector2(s.x + t * 2.0, t))
 	floor_visual.position = Vector2(0.0, s.y - 12.0)
 	floor_visual.size = Vector2(s.x, 12.0)
@@ -71,7 +67,6 @@ func _toggle_floor() -> void:
 	_floor_tween.tween_property(floor_body, "position:y", target_y, FLOOR_SLIDE_TIME).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 
 func _physics_process(_delta: float) -> void:
-	# Всё, что упало ниже экрана (при открытом поле), удаляем.
 	var limit_y := get_viewport_rect().size.y + FLOOR_KILL_MARGIN
 	for child in get_children():
 		if child is RigidBody2D and child.global_position.y > limit_y:
@@ -93,12 +88,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _spawn_at(pos: Vector2) -> RigidBody2D:
 	var scene: PackedScene = selected_item.get("scene")
-	# Выбрано «ничего» (scene = null) — клик по полю не спавнит.
+
 	if scene == null:
 		return null
 	if _object_count() >= MAX_OBJECTS:
 		return null
-	# Клик по существующему предмету — это захват/перетаскивание, а не спавн.
+
 	if _has_object_at(pos):
 		return null
 

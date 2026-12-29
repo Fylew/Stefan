@@ -1,8 +1,5 @@
 class_name Items
-## Список предметов для меню спавна и палитра цветов.
-## Новый предмет: добавь строку в LIST (id, title, scene, preview_shape, color).
-## preview_shape: 0 — круг, 1 — квадрат, 2 — треугольник (см. script/shape_visual.gd).
-## Предмет с "empty": true и scene = null — это «ничего» (клик по полю не спавнит).
+
 
 const PREVIEW_CIRCLE := 0
 const PREVIEW_SQUARE := 1
@@ -39,7 +36,7 @@ const LIST := [
 	},
 ]
 
-## Цвета, которые по очереди получают новые заспавненные предметы.
+
 const PALETTE := [
 	Color(0.49, 0.87, 0.71),
 	Color(0.75, 0.66, 1.0),

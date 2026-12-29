@@ -1,7 +1,5 @@
 extends RigidBody2D
-## Общий скрипт для физических фигур (шар, квадрат, треугольник).
-## Пока фигуру удерживают, она тянется к курсору через linear_velocity,
-## поэтому при отпускании сохраняет скорость и летит дальше физически.
+
 
 @export var drag_strength: float = 16.0
 @export var max_drag_speed: float = 2400.0
@@ -52,7 +50,7 @@ func _physics_process(delta: float) -> void:
 func _on_body_entered(other: Node) -> void:
 	if _hit_cooldown > 0.0:
 		return
-	# Скорость до столкновения надёжнее, чем скорость в момент сигнала (её уже погасил удар).
+
 	var impact_speed := maxf(_last_speed, linear_velocity.length())
 	if impact_speed < min_hit_speed:
 		return

@@ -1,6 +1,6 @@
 class_name Ripple
 extends Node2D
-## Эффект удара: мягкая вспышка и расходящиеся кольца. Создаётся в коде через Ripple.spawn().
+
 
 var max_radius := 120.0
 var duration := 0.5
@@ -40,7 +40,7 @@ func _process(delta: float) -> void:
 		queue_free()
 
 func _draw() -> void:
-	# Мягкая вспышка в центре в первый миг после удара.
+
 	if _time < flash_time:
 		var f := 1.0 - _time / flash_time
 		var flash_color := Color(ripple_color.r, ripple_color.g, ripple_color.b, 0.35 * f * f)

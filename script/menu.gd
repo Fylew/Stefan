@@ -1,5 +1,5 @@
 extends Control
-## Главное меню: «Новая игра» открывает уровень, «Выход» закрывает игру.
+
 
 @onready var new_game_button: Button = %NewGameButton
 @onready var quit_button: Button = %QuitButton
