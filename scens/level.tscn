@@ -1,0 +1,230 @@
+[gd_scene format=3 uid="uid://d1k7q3yam2v5c"]
+
+[ext_resource type="Script" uid="uid://cop0exlviicjw" path="res://script/level.gd" id="1_level"]
+[ext_resource type="PackedScene" uid="uid://b4n8s2f6h1w3e" path="res://scens/ball.tscn" id="2_ball"]
+[ext_resource type="Script" uid="uid://duw82w5sh80h2" path="res://script/spawn_menu.gd" id="3_spawn_menu"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ceiling"]
+size = Vector2(2200, 140)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_left"]
+size = Vector2(140, 1360)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_right"]
+size = Vector2(140, 1360)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
+size = Vector2(2200, 140)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_normal"]
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+bg_color = Color(0.168627, 0.211765, 0.321569, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.552941, 0.678431, 0.94902, 0.45)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pressed"]
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+bg_color = Color(0.133333, 0.168627, 0.266667, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.552941, 0.678431, 0.94902, 0.8)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hover"]
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+bg_color = Color(0.219608, 0.278431, 0.419608, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.552941, 0.678431, 0.94902, 0.85)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_focus"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.74902, 0.658824, 0.9)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+expand_margin_left = 3.0
+expand_margin_top = 3.0
+expand_margin_right = 3.0
+expand_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.105882, 0.133333, 0.203922, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.552941, 0.678431, 0.94902, 0.35)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+
+[node name="Level" type="Node2D" unique_id=667898559]
+script = ExtResource("1_level")
+
+[node name="Walls" type="StaticBody2D" parent="." unique_id=1440296089]
+collision_mask = 0
+
+[node name="Ceiling" type="CollisionShape2D" parent="Walls" unique_id=1173600600]
+position = Vector2(960, -70)
+shape = SubResource("RectangleShape2D_ceiling")
+
+[node name="LeftWall" type="CollisionShape2D" parent="Walls" unique_id=1840757533]
+position = Vector2(-70, 540)
+shape = SubResource("RectangleShape2D_left")
+
+[node name="RightWall" type="CollisionShape2D" parent="Walls" unique_id=870825839]
+position = Vector2(1990, 540)
+shape = SubResource("RectangleShape2D_right")
+
+[node name="Floor" type="AnimatableBody2D" parent="." unique_id=1679570385]
+collision_mask = 0
+
+[node name="FloorShape" type="CollisionShape2D" parent="Floor" unique_id=612694924]
+position = Vector2(960, 1150)
+shape = SubResource("RectangleShape2D_floor")
+
+[node name="FloorVisual" type="ColorRect" parent="Floor" unique_id=108323319]
+offset_top = 1068.0
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+color = Color(0.211765, 0.278431, 0.427451, 1)
+
+[node name="Ball" parent="." unique_id=1466158432 instance=ExtResource("2_ball")]
+position = Vector2(960, 400)
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1794134499]
+layer = 10
+
+[node name="Root" type="Control" parent="HUD" unique_id=2067298401]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="BackButton" type="Button" parent="HUD/Root" unique_id=1033886610]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 28.0
+offset_top = 24.0
+offset_right = 224.0
+offset_bottom = 78.0
+theme_override_colors/font_color = Color(0.92, 0.94, 0.98, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.86, 0.9, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_focus")
+text = "← В меню"
+
+[node name="DeleteButton" type="Button" parent="HUD/Root" unique_id=1623098209]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 28.0
+offset_top = 90.0
+offset_right = 290.0
+offset_bottom = 144.0
+theme_override_colors/font_color = Color(0.92, 0.94, 0.98, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.86, 0.9, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_focus")
+text = "Удалить фигуры"
+
+[node name="SpawnMenu" type="PanelContainer" parent="HUD/Root" unique_id=314068089]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -384.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = -24.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+script = ExtResource("3_spawn_menu")
+
+[node name="Margin" type="MarginContainer" parent="HUD/Root/SpawnMenu" unique_id=1151684034]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="Content" type="VBoxContainer" parent="HUD/Root/SpawnMenu/Margin" unique_id=2007955972]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="HUD/Root/SpawnMenu/Margin/Content" unique_id=2097728192]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.94, 0.98, 1)
+theme_override_font_sizes/font_size = 26
+text = "Предметы"
+
+[node name="Scroll" type="ScrollContainer" parent="HUD/Root/SpawnMenu/Margin/Content" unique_id=645391985]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Grid" type="GridContainer" parent="HUD/Root/SpawnMenu/Margin/Content/Scroll" unique_id=1964698498]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+columns = 3
+
+[node name="SelectedLabel" type="Label" parent="HUD/Root/SpawnMenu/Margin/Content" unique_id=2041414242]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.68, 0.82, 1)
+theme_override_font_sizes/font_size = 20
+text = "Выбрано: ничего"
+horizontal_alignment = 1

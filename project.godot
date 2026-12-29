@@ -11,17 +11,25 @@ config_version=5
 [application]
 
 config/name="Шарики"
+run/main_scene="res://scens/menu.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://icon.svg"
 
 [display]
 
+window/size/viewport_width=1920
+window/size/viewport_height=1080
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
 [gui]
 
 common/auto_focus_strategy=1
+
+[layer_names]
+
+2d_physics/layer_1="world"
+2d_physics/layer_2="ball"
 
 [input_devices]
 
@@ -37,3 +45,4 @@ rendering_device/driver.windows="d3d12"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 lights_and_shadows/multi_bounce_occlusion/enabled=true
+environment/defaults/default_clear_color=Color(0.086, 0.106, 0.153, 1)

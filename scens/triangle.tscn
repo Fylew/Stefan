@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://d3p6w8n2r5t7y"]
+
+[ext_resource type="Script" path="res://script/rigid_body_2d.gd" id="1_body"]
+[ext_resource type="Script" path="res://script/shape_visual.gd" id="2_visual"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_shape"]
+friction = 0.4
+bounce = 0.62
+
+[node name="Triangle" type="RigidBody2D"]
+collision_layer = 2
+collision_mask = 3
+physics_material_override = SubResource("PhysicsMaterial_shape")
+continuous_cd = 2
+contact_monitor = true
+max_contacts_reported = 8
+linear_damp = 0.1
+angular_damp = 0.9
+script = ExtResource("1_body")
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("2_visual")
+shape = 2
+color = Color(0.74902, 0.658824, 1, 1)
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(-48, 42, 0, -46, 48, 42)
