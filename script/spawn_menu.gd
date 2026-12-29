@@ -5,11 +5,13 @@ signal item_selected(item: Dictionary)
 
 const COLUMNS := 3
 const CELL_SIZE := Vector2(92.0, 92.0)
+const SPRITE_SCALE := 3.0
 const PREVIEW_SCALE := 0.62
-const PREVIEW_SCRIPT := preload("res://script/shape_visual.gd")
 const SLIDE_DISTANCE := 70.0
 const HIDE_DELAY := 0.25
 const HIDE_GRACE_PX := 24.0
+const TOOLTIP_WIDTH := 250.0
+const TOOLTIP_OFFSET := Vector2(18.0, 22.0)
 
 @onready var grid: GridContainer = %Grid
 @onready var selected_label: Label = %SelectedLabel
@@ -24,6 +26,11 @@ var _panel_tween: Tween
 var _outside_time := 0.0
 var _was_inside := false
 var _cells_intro_done := false
+var _tooltip: PanelContainer
+var _tooltip_title: Label
+var _tooltip_desc: Label
+var _tooltip_tween: Tween
+var _tooltip_active := false
 
 func _ready() -> void:
 	grid.columns = COLUMNS
@@ -33,6 +40,7 @@ func _ready() -> void:
 	_rest_left = offset_left
 	_rest_right = offset_right
 	_apply_hidden_state(true)
+	_build_tooltip.call_deferred()
 
 func _build_cells() -> void:
 	for item in Items.LIST:
@@ -67,18 +75,18 @@ func _make_cell(item: Dictionary) -> Button:
 		cell.add_child(dash)
 		dash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	else:
-		# Миниатюра предмета внутри ячейки.
-		var preview: Node2D = PREVIEW_SCRIPT.new()
-		preview.set("shape", int(item.get("preview_shape", 0)))
-		preview.set("color", item.get("color", Color.WHITE))
-		preview.scale = Vector2.ONE * PREVIEW_SCALE
+		var preview := Sprite2D.new()
+		preview.texture = item.get("texture")
+		preview.modulate = item.get("color", Color.WHITE)
+		preview.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		preview.scale = Vector2.ONE * SPRITE_SCALE * PREVIEW_SCALE
 		preview.position = CELL_SIZE * 0.5
 		cell.add_child(preview)
 
 	cell.resized.connect(func() -> void: cell.pivot_offset = cell.size * 0.5)
 	cell.pressed.connect(_on_cell_pressed.bind(item, cell))
-	cell.mouse_entered.connect(_on_cell_hover.bind(cell, true))
-	cell.mouse_exited.connect(_on_cell_hover.bind(cell, false))
+	cell.mouse_entered.connect(_on_cell_hover.bind(cell, item, true))
+	cell.mouse_exited.connect(_on_cell_hover.bind(cell, item, false))
 	return cell
 
 func _make_style(bg: Color, border: Color, border_width: int) -> StyleBoxFlat:
@@ -119,6 +127,7 @@ func close() -> void:
 	if not is_open:
 		return
 	is_open = false
+	_hide_tooltip()
 	_kill_panel_tween()
 	_panel_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	_panel_tween.tween_property(self, "offset_left", _rest_left + SLIDE_DISTANCE, 0.22)
@@ -143,6 +152,8 @@ func _kill_panel_tween() -> void:
 		_panel_tween.kill()
 
 func _process(delta: float) -> void:
+	if _tooltip_active:
+		_update_tooltip_position()
 	if not is_open:
 		return
 	var zone := get_global_rect().grow(HIDE_GRACE_PX)
@@ -168,14 +179,105 @@ func _select_item(item: Dictionary, cell: Button, animated: bool) -> void:
 		_bounce(cell)
 		_pop_label()
 
-func _on_cell_hover(cell: Button, entered: bool) -> void:
+func _on_cell_hover(cell: Button, item: Dictionary, entered: bool) -> void:
 	if not is_instance_valid(cell):
 		return
+	if entered:
+		_show_tooltip(item)
+	else:
+		_hide_tooltip()
 	cell.pivot_offset = cell.size * 0.5
 	_kill_tween(cell)
 	var tween := cell.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(cell, "scale", Vector2.ONE * (1.08 if entered else 1.0), 0.16)
 	cell.set_meta("anim_tween", tween)
+
+func _build_tooltip() -> void:
+	var host := get_parent() as Control
+	if host == null:
+		return
+	_tooltip = PanelContainer.new()
+	_tooltip.visible = false
+	_tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tooltip.z_index = 50
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.086, 0.106, 0.153, 0.97)
+	style.border_color = Color(1.0, 0.749, 0.659, 0.55)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(12)
+	style.shadow_color = Color(0, 0, 0, 0.35)
+	style.shadow_size = 6
+	style.shadow_offset = Vector2(0, 3)
+	_tooltip.add_theme_stylebox_override("panel", style)
+	var margin := MarginContainer.new()
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_theme_constant_override("margin_left", 14)
+	margin.add_theme_constant_override("margin_top", 10)
+	margin.add_theme_constant_override("margin_right", 14)
+	margin.add_theme_constant_override("margin_bottom", 10)
+	_tooltip.add_child(margin)
+	var column := VBoxContainer.new()
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_theme_constant_override("separation", 4)
+	margin.add_child(column)
+	_tooltip_title = Label.new()
+	_tooltip_title.add_theme_font_size_override("font_size", 22)
+	_tooltip_title.add_theme_color_override("font_color", Color(0.96, 0.97, 1.0, 1.0))
+	_tooltip_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(_tooltip_title)
+	_tooltip_desc = Label.new()
+	_tooltip_desc.custom_minimum_size = Vector2(TOOLTIP_WIDTH, 0)
+	_tooltip_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_tooltip_desc.add_theme_font_size_override("font_size", 18)
+	_tooltip_desc.add_theme_color_override("font_color", Color(0.72, 0.77, 0.88, 1.0))
+	_tooltip_desc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(_tooltip_desc)
+	host.add_child(_tooltip)
+
+func _show_tooltip(item: Dictionary) -> void:
+	if _tooltip == null:
+		return
+	_tooltip_active = true
+	_tooltip_title.text = str(item.get("title", ""))
+	_tooltip_desc.text = str(item.get("description", ""))
+	_tooltip.visible = true
+	_tooltip.reset_size()
+	_update_tooltip_position()
+	if _tooltip_tween and _tooltip_tween.is_valid():
+		_tooltip_tween.kill()
+	_tooltip.modulate.a = 0.0
+	_tooltip_tween = _tooltip.create_tween()
+	_tooltip_tween.tween_property(_tooltip, "modulate:a", 1.0, 0.12)
+
+func _hide_tooltip() -> void:
+	if _tooltip == null or not _tooltip_active:
+		_tooltip_active = false
+		return
+	_tooltip_active = false
+	if _tooltip_tween and _tooltip_tween.is_valid():
+		_tooltip_tween.kill()
+	_tooltip_tween = _tooltip.create_tween()
+	_tooltip_tween.tween_property(_tooltip, "modulate:a", 0.0, 0.12)
+	_tooltip_tween.tween_callback(_finish_hide_tooltip)
+
+func _finish_hide_tooltip() -> void:
+	if not _tooltip_active and _tooltip:
+		_tooltip.visible = false
+
+func _update_tooltip_position() -> void:
+	if _tooltip == null:
+		return
+	var mouse := get_global_mouse_position()
+	var vp := get_viewport_rect().size
+	var tip := _tooltip.size
+	var pos := mouse + TOOLTIP_OFFSET
+	if pos.x + tip.x > vp.x - 8.0:
+		pos.x = mouse.x - tip.x - TOOLTIP_OFFSET.x
+	if pos.y + tip.y > vp.y - 8.0:
+		pos.y = mouse.y - tip.y - TOOLTIP_OFFSET.y
+	pos.x = clampf(pos.x, 8.0, maxf(8.0, vp.x - tip.x - 8.0))
+	pos.y = clampf(pos.y, 8.0, maxf(8.0, vp.y - tip.y - 8.0))
+	_tooltip.global_position = pos
 
 func _bounce(cell: Button) -> void:
 	cell.pivot_offset = cell.size * 0.5

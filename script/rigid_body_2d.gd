@@ -1,8 +1,8 @@
 extends RigidBody2D
 
 
-@export var drag_strength: float = 16.0
-@export var max_drag_speed: float = 2400.0
+@export var drag_strength: float = 60.0
+@export var max_drag_speed: float = 6000.0
 @export var min_hit_speed: float = 200.0
 @export var impact_cooldown: float = 0.08
 
@@ -10,6 +10,7 @@ var is_dragging := false
 var _hit_cooldown := 0.0
 var _last_speed := 0.0
 var _squash_tween: Tween
+var _base_visual_scale := Vector2.ONE
 
 @onready var visual: Node2D = $Visual
 
@@ -17,6 +18,8 @@ func _ready() -> void:
 	input_pickable = true
 	contact_monitor = true
 	max_contacts_reported = 8
+	if visual:
+		_base_visual_scale = visual.scale
 	if not body_entered.is_connected(_on_body_entered):
 		body_entered.connect(_on_body_entered)
 
@@ -76,6 +79,6 @@ func _play_squash() -> void:
 		return
 	if _squash_tween and _squash_tween.is_valid():
 		_squash_tween.kill()
-	visual.scale = Vector2(1.22, 0.8)
+	visual.scale = _base_visual_scale * Vector2(1.22, 0.8)
 	_squash_tween = create_tween()
-	_squash_tween.tween_property(visual, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	_squash_tween.tween_property(visual, "scale", _base_visual_scale, 0.16).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)

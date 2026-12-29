@@ -5,6 +5,12 @@ const MAX_OBJECTS := 80
 const SPAWN_MARGIN := 60.0
 const FLOOR_KILL_MARGIN := 160.0
 const FLOOR_SLIDE_TIME := 0.45
+const PIXEL_SHADER := preload("res://script/pixel_filter.gdshader")
+const CONTROLS_SHOW_TIME := 5.0
+
+var _pixel_rect: ColorRect
+var _pixel_material: ShaderMaterial
+
 
 @onready var ceiling_shape: CollisionShape2D = $Walls/Ceiling
 @onready var left_shape: CollisionShape2D = $Walls/LeftWall
@@ -15,6 +21,7 @@ const FLOOR_SLIDE_TIME := 0.45
 @onready var ball: RigidBody2D = $Ball
 @onready var back_button: Button = %BackButton
 @onready var delete_button: Button = %DeleteButton
+@onready var controls_panel: PanelContainer = %ControlsPanel
 @onready var spawn_menu = %SpawnMenu
 
 var selected_item: Dictionary = {}
@@ -30,6 +37,8 @@ func _ready() -> void:
 	_place_ball()
 	selected_item = spawn_menu.current_item
 	spawn_menu.item_selected.connect(_on_item_selected)
+	_setup_pixel_filter()
+	_show_controls_panel()
 
 func _on_item_selected(item: Dictionary) -> void:
 	selected_item = item
@@ -140,10 +149,43 @@ func _apply_color(shape: Node, color: Color) -> void:
 func _play_spawn(shape: RigidBody2D, color: Color) -> void:
 	var visual := shape.get_node_or_null("Visual") as Node2D
 	if visual:
-		visual.scale = Vector2(0.2, 0.2)
+		var base_scale := visual.scale
+		visual.scale = base_scale * 0.2
 		var tween := shape.create_tween()
-		tween.tween_property(visual, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tween.tween_property(visual, "scale", base_scale, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	Ripple.spawn(self, shape.global_position, 260.0, color)
 
 func _go_to_menu() -> void:
 	get_tree().change_scene_to_file("res://scens/menu.tscn")
+func _setup_pixel_filter() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 5
+	add_child(layer)
+	_pixel_material = ShaderMaterial.new()
+	_pixel_material.shader = PIXEL_SHADER
+	_pixel_material.set_shader_parameter("pixel_size", float(Settings.pixel_size))
+	_pixel_rect = ColorRect.new()
+	_pixel_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pixel_rect.material = _pixel_material
+	layer.add_child(_pixel_rect)
+	_pixel_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_apply_pixel_filter(Settings.pixel_enabled)
+	Settings.pixel_enabled_changed.connect(_apply_pixel_filter)
+	Settings.pixel_size_changed.connect(_on_pixel_size_changed)
+
+func _apply_pixel_filter(enabled: bool) -> void:
+	if _pixel_rect:
+		_pixel_rect.visible = enabled
+
+func _on_pixel_size_changed(size: int) -> void:
+	if _pixel_material:
+		_pixel_material.set_shader_parameter("pixel_size", float(size))
+
+func _show_controls_panel() -> void:
+	controls_panel.visible = true
+	controls_panel.modulate.a = 0.0
+	var tween := create_tween()
+	tween.tween_property(controls_panel, "modulate:a", 1.0, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_interval(CONTROLS_SHOW_TIME)
+	tween.tween_property(controls_panel, "modulate:a", 0.0, 0.6).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tween.tween_callback(func() -> void: controls_panel.visible = false)

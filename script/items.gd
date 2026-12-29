@@ -1,14 +1,10 @@
 class_name Items
 
-
-const PREVIEW_CIRCLE := 0
-const PREVIEW_SQUARE := 1
-const PREVIEW_TRIANGLE := 2
-
 const LIST := [
 	{
 		"id": "none",
 		"title": "ничего",
+		"description": "Ничего не выбрано — клик по полю не создаёт предмет.",
 		"scene": null,
 		"empty": true,
 		"color": Color(0.62, 0.68, 0.82),
@@ -16,26 +12,28 @@ const LIST := [
 	{
 		"id": "ball",
 		"title": "Шар",
+		"description": "Круглая фигура: тащи мышью, отпусти — полетит и будет отскакивать от стен.",
 		"scene": preload("res://scens/ball.tscn"),
-		"preview_shape": PREVIEW_CIRCLE,
+		"texture": preload("res://assets/pixel_ball.png"),
 		"color": Color(1.0, 0.62, 0.54),
 	},
 	{
 		"id": "square",
 		"title": "Квадрат",
+		"description": "Ровный блок: устойчиво лежит на полу, из него удобно строить.",
 		"scene": preload("res://scens/square.tscn"),
-		"preview_shape": PREVIEW_SQUARE,
-		"color": Color(0.49, 0.87, 0.71),
+		"texture": preload("res://assets/pixel_cube.png"),
+		"color": Color(0.490196, 0.870588, 0.709804),
 	},
 	{
 		"id": "triangle",
 		"title": "Треугольник",
+		"description": "Острая фигура: любит кувыркаться и вставать на угол.",
 		"scene": preload("res://scens/triangle.tscn"),
-		"preview_shape": PREVIEW_TRIANGLE,
-		"color": Color(0.75, 0.66, 1.0),
+		"texture": preload("res://assets/triangle.png"),
+		"color": Color(0.74902, 0.658824, 1.0),
 	},
 ]
-
 
 const PALETTE := [
 	Color(0.49, 0.87, 0.71),
